@@ -1,24 +1,54 @@
-import { BrowserRouter, Routes, Route, Link } from "react-router-dom";
-import Dashboard from "./pages/Dashboard";
-import Vehicles from "./pages/Vehicles";
-import Drivers from "./pages/Drivers";
+import { useState, useEffect } from 'react'
+import Login from './pages/Login'
+import Vehicles from './pages/Vehicles'
+import Drivers from './pages/Drivers'
+import Trips from './pages/Trips'
+import './App.css'
 
-function App() {
+export default function App() {
+  const [isLoggedIn, setIsLoggedIn] = useState(false)
+  const [username, setUsername] = useState('')
+  const [currentPage, setCurrentPage] = useState('vehicles')
+
+  useEffect(() => {
+    const token = localStorage.getItem('token')
+    const user = localStorage.getItem('username')
+    if (token && user) {
+      setIsLoggedIn(true)
+      setUsername(user)
+    }
+  }, [])
+
+  if (!isLoggedIn) {
+    return <Login onLogin={(token, user) => {
+      setIsLoggedIn(true)
+      setUsername(user)
+    }} />
+  }
+
   return (
-    <BrowserRouter>
-      <nav style={{ padding: "10px", display: "flex", gap: "15px" }}>
-        <Link to="/">Dashboard</Link>
-        <Link to="/vehicles">Vehicles</Link>
-        <Link to="/drivers">Drivers</Link>
+    <div className="app">
+      <nav className="navbar">
+        <div className="nav-container">
+          <h1 className="logo">🚍 Matatu Fleet</h1>
+          <div className="nav-buttons">
+            <button className={`nav-btn ${currentPage === 'vehicles' ? 'active' : ''}`} onClick={() => setCurrentPage('vehicles')}>Vehicles</button>
+            <button className={`nav-btn ${currentPage === 'drivers' ? 'active' : ''}`} onClick={() => setCurrentPage('drivers')}>Drivers</button>
+            <button className={`nav-btn ${currentPage === 'trips' ? 'active' : ''}`} onClick={() => setCurrentPage('trips')}>Trips</button>
+            <span style={{ color: 'white', marginLeft: '20px' }}>👤 {username}</span>
+            <button className="nav-btn logout-btn" onClick={() => {
+              localStorage.removeItem('token')
+              localStorage.removeItem('username')
+              setIsLoggedIn(false)
+            }}>Logout</button>
+          </div>
+        </div>
       </nav>
-
-      <Routes>
-        <Route path="/" element={<Dashboard />} />
-        <Route path="/vehicles" element={<Vehicles />} />
-        <Route path="/drivers" element={<Drivers />} />
-      </Routes>
-    </BrowserRouter>
-  );
+      <div className="page-content">
+        {currentPage === 'vehicles' && <Vehicles />}
+        {currentPage === 'drivers' && <Drivers />}
+        {currentPage === 'trips' && <Trips />}
+      </div>
+    </div>
+  )
 }
-
-export default App;

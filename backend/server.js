@@ -13,6 +13,15 @@ app.use(express.json())
 const vehicleRoutes = require('./routes/vehicles')
 app.use('/api/vehicles', vehicleRoutes)
 
+const driverRoutes = require('./routes/drivers')
+app.use('/api/drivers', driverRoutes)
+
+const tripRoutes = require('./routes/trips')
+app.use('/api/trips', tripRoutes)
+
+const authRoutes = require('./routes/auth')
+app.use('/api/auth', authRoutes)
+
 // Test route
 app.get('/', (req, res) => {
   res.json({ message: 'Matatu Fleet API is running!' })
